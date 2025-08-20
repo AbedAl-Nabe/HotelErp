@@ -1,0 +1,274 @@
+/* Updated to luxury gold and black futuristic theme */
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Import luxury futuristic fonts */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap");
+
+:root {
+  /* Luxury Gold and Black theme - futuristic luxury */
+  --background: 0 0% 3%; /* Deep Black #080808 */
+  --foreground: 45 100% 85%; /* Light Gold #f5e6a3 */
+  --card: 0 0% 8%; /* Dark Card #141414 */
+  --card-foreground: 45 100% 85%; /* Light Gold */
+  --popover: 0 0% 8%; /* Dark Popover */
+  --popover-foreground: 45 100% 85%; /* Light Gold */
+  --primary: 45 100% 50%; /* Pure Gold #ffd700 */
+  --primary-foreground: 0 0% 0%; /* Pure Black */
+  --secondary: 45 80% 25%; /* Dark Gold #b8860b */
+  --secondary-foreground: 45 100% 85%; /* Light Gold */
+  --muted: 0 0% 12%; /* Muted Dark #1f1f1f */
+  --muted-foreground: 45 50% 60%; /* Muted Gold */
+  --accent: 45 100% 60%; /* Bright Gold #ffdf00 */
+  --accent-foreground: 0 0% 0%; /* Pure Black */
+  --destructive: 0 84% 60%; /* Bright Red */
+  --destructive-foreground: 0 0% 100%; /* White */
+  --border: 45 30% 20%; /* Gold Border #3d3520 */
+  --input: 0 0% 12%; /* Input Dark #1f1f1f */
+  --ring: 45 100% 50%; /* Gold Focus Ring */
+  --radius: 0.75rem;
+  --sidebar: 0 0% 5%; /* Sidebar Dark #0d0d0d */
+  --sidebar-foreground: 45 100% 85%; /* Light Gold */
+  --sidebar-primary: 45 100% 50%; /* Gold Active */
+  --sidebar-primary-foreground: 0 0% 0%; /* Black Active Text */
+  --sidebar-accent: 45 100% 60%; /* Gold Hover */
+  --sidebar-accent-foreground: 0 0% 0%; /* Black Accent Text */
+  --sidebar-border: 45 30% 15%; /* Subtle Gold Border */
+  --sidebar-ring: 45 100% 50%; /* Gold Focus */
+}
+
+.dark {
+  --background: 0 0% 3%; /* Deep Black */
+  --foreground: 45 100% 85%; /* Light Gold */
+  --card: 0 0% 8%; /* Dark Card */
+  --card-foreground: 45 100% 85%; /* Light Gold */
+  --popover: 0 0% 8%; /* Dark Popover */
+  --popover-foreground: 45 100% 85%; /* Light Gold */
+  --primary: 45 100% 50%; /* Pure Gold */
+  --primary-foreground: 0 0% 0%; /* Pure Black */
+  --secondary: 45 80% 25%; /* Dark Gold */
+  --secondary-foreground: 45 100% 85%; /* Light Gold */
+  --muted: 0 0% 12%; /* Muted Dark */
+  --muted-foreground: 45 50% 60%; /* Muted Gold */
+  --accent: 45 100% 60%; /* Bright Gold */
+  --accent-foreground: 0 0% 0%; /* Pure Black */
+  --destructive: 0 62.8% 30.6%; /* Dark Red */
+  --destructive-foreground: 0 0% 98%; /* Light Text */
+  --border: 45 30% 20%; /* Gold Border */
+  --input: 0 0% 12%; /* Dark Input */
+  --ring: 45 100% 50%; /* Gold Ring */
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: "Inter", sans-serif;
+    background-image: radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.03) 0%, transparent 50%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Orbitron", sans-serif;
+    font-weight: 600;
+  }
+
+  /* Updated scrollbar for luxury gold theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+    border-radius: 0.5rem;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(var(--accent)) 0%, hsl(var(--primary)) 100%);
+  }
+}
+
+@layer components {
+  /* Updated luxury components for gold and black futuristic theme */
+  .btn-luxury {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    color: hsl(var(--primary-foreground));
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 1rem 2.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: 2px solid hsl(var(--primary));
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    position: relative;
+    overflow: hidden;
+    font-family: "Orbitron", sans-serif;
+    box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .btn-luxury::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.6s ease;
+  }
+
+  .btn-luxury:hover::before {
+    left: 100%;
+  }
+
+  
+
+  .card-luxury {
+    background: linear-gradient(145deg, rgba(20, 20, 20, 0.95) 0%, rgba(8, 8, 8, 0.98) 100%);
+    color: hsl(var(--card-foreground));
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    border-radius: 1.5rem;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 215, 0, 0.1), inset 0 1px 0 rgba(255, 215, 0, 0.1);
+    backdrop-filter: blur(20px);
+    position: relative;
+  }
+
+  .card-luxury::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent);
+    opacity: 0.6;
+  }
+
+  .input-luxury {
+    background: linear-gradient(145deg, rgba(31, 31, 31, 0.8) 0%, rgba(20, 20, 20, 0.9) 100%);
+    color: hsl(var(--foreground));
+    border: 2px solid rgba(255, 215, 0, 0.4);
+    border-radius: 0.75rem;
+    padding: 1rem 1.5rem;
+    outline: none;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+    font-family: "Inter", sans-serif;
+  }
+
+  .input-luxury:focus {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.15), 0 0 20px rgba(255, 215, 0, 0.2);
+    background: linear-gradient(145deg, rgba(31, 31, 31, 0.9) 0%, rgba(20, 20, 20, 0.95) 100%);
+  }
+
+  .input-luxury::placeholder {
+    color: rgba(245, 230, 163, 0.5);
+  }
+
+  /* Updated sidebar components for luxury gold theme */
+  .luxury-sidebar {
+    background: linear-gradient(180deg, rgba(13, 13, 13, 0.98) 0%, rgba(8, 8, 8, 0.99) 50%, rgba(13, 13, 13, 0.98) 100%);
+    border-right: 2px solid rgba(255, 215, 0, 0.2);
+    backdrop-filter: blur(20px);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5), inset -1px 0 0 rgba(255, 215, 0, 0.1);
+  }
+
+  .sidebar-item {
+    border-radius: 0.75rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    margin: 0.25rem 0;
+  }
+
+  .sidebar-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
+    transition: left 0.6s ease;
+  }
+
+  .sidebar-item:hover::before {
+    left: 100%;
+  }
+
+  .sidebar-item:hover {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 223, 0, 0.05) 100%);
+    transform: translateX(6px);
+    border-left: 3px solid hsl(var(--primary));
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+  }
+
+  .sidebar-item.active {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 6px 25px rgba(255, 215, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border-left: 4px solid rgba(255, 255, 255, 0.3);
+    transform: translateX(4px);
+  }
+
+  .sidebar-item.active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 60%;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    border-radius: 2px;
+  }
+
+  /* Added luxury futuristic effects */
+  .luxury-bg {
+    background: radial-gradient(ellipse at top, rgba(255, 215, 0, 0.03) 0%, transparent 70%),
+      radial-gradient(ellipse at bottom, rgba(255, 215, 0, 0.02) 0%, transparent 70%),
+      linear-gradient(180deg, #080808 0%, #0a0a0a 50%, #080808 100%);
+  }
+
+  .gold-glow {
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3), 0 0 30px rgba(255, 215, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .gold-glow:hover {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.4), 0 0 50px rgba(255, 215, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .gpu-accelerated {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  /* Added luxury text effects */
+  .luxury-text {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  .luxury-border {
+    border: 2px solid;
+    border-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--primary))) 1;
+  }
+}
