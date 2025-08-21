@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ChevronUp,
   UserCog,
+  Receipt,
 } from "lucide-react"
 
 const Sidebar = () => {
@@ -30,6 +31,7 @@ const Sidebar = () => {
     { icon: Bed, label: "Rooms", path: "/rooms" },
     { icon: Wrench, label: "Services", path: "/services" },
     { icon: Calendar, label: "Reservations", path: "/reservations" },
+    { icon: Receipt, label: "Charges", path: "/charges" },
   ]
 
   const settingsItems = [
