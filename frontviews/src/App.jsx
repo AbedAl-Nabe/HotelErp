@@ -6,6 +6,7 @@ import GuestsPage from "./pages/GuestsPage"
 import RoomsPage from "./pages/RoomsPage"
 import ServicesPage from "./pages/ServicesPage"
 import ReservationsPage from "./pages/ReservationsPage"
+import UserManagementPage from "./pages/UserManagementPage"
 import Sidebar from "./components/Sidebar"
 import "../app/globals.css"
 // import "./App.css"
@@ -44,6 +45,7 @@ function App() {
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/reservations" element={<ReservationsPage />} />
+            <Route path="/user-management" element={<UserManagementPage />} />
           </Routes>
         </AppLayout>
       </div>

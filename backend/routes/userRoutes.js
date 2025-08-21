@@ -13,10 +13,10 @@ const router = express.Router();
 router.use(authMiddleware);
 
 // Admin-only routes
-router.get("/", adminMiddleware, getUsers);
-router.get("/:id", adminMiddleware, getUserById);
-router.put("/:id", adminMiddleware, updateUserById);
-router.put("/:id/password", adminMiddleware, updateUserPasswordById);
-router.delete("/:id", adminMiddleware, deleteUserById);
+router.get("/", authMiddleware, adminMiddleware, getUsers);
+router.get("/:id", authMiddleware, adminMiddleware, getUserById);
+router.put("/:id", authMiddleware, adminMiddleware, updateUserById);
+router.put("/:id/password", authMiddleware, adminMiddleware, updateUserPasswordById);
+router.delete("/:id", authMiddleware, adminMiddleware, deleteUserById);
 
 module.exports = router;

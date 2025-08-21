@@ -89,7 +89,7 @@ const RoomsPage = () => {
     e.preventDefault()
     try {
       const token = localStorage.getItem("token")
-      const response = await fetch(`http://localhost:5000/api/rooms/${selectedRoom.id}`, {
+      const response = await fetch(`http://localhost:5000/api/rooms/update/${selectedRoom.id}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -141,8 +141,8 @@ const RoomsPage = () => {
   const openEditModal = (room) => {
     setSelectedRoom(room)
     setFormData({
-      room_number: room.room_number,
-      type: room.type,
+      room_number: room.room_number||"",
+      type: room.type||"",
       description: room.description || "",
       status: room.status,
     })
@@ -204,7 +204,13 @@ const RoomsPage = () => {
           <p className="text-muted-foreground mt-2">Manage hotel rooms and their availability</p>
         </div>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {
+  // Reset form data to default values
+  setFormData({ room_number: "", type: "", description: "", status: "Vacant" });
+  // Show the Add Room modal
+  setShowAddModal(true);
+}}
+
           className="luxury-button flex items-center space-x-2 px-6 py-3 bg-primary/20 hover:bg-primary/30 border border-primary/30"
         >
           <Plus className="w-5 h-5" />
@@ -633,7 +639,7 @@ const RoomsPage = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowEditModal(false)}
+                  onClick={() => setShowEditModal(false) }
                   className="luxury-button-secondary flex-1 py-4 text-lg"
                 >
                   Cancel

@@ -135,7 +135,12 @@
     left: 100%;
   }
 
-  
+  .btn-luxury:hover {
+    background: transparent;
+    color: hsl(var(--primary));
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(255, 215, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
 
   .card-luxury {
     background: linear-gradient(145deg, rgba(20, 20, 20, 0.95) 0%, rgba(8, 8, 8, 0.98) 100%);

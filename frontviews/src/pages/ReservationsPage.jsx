@@ -193,65 +193,130 @@ const ReservationsPage = () => {
     }
   }
 
-  const checkoutReservation = async (reservation) => {
-    try {
-      // Update reservation status
-      await fetch(`http://localhost:5000/api/reservations/update/${reservation.reservation_id}`, {
+ const checkoutReservation = async (reservation) => {
+  try {
+    // Update reservation status
+    const resUpdateReservation = await fetch(
+      `http://localhost:5000/api/reservations/update/${reservation.reservation_id}`,
+      {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${getAuthToken()}`,
         },
-        body: JSON.stringify({ ...reservation, status: "Checked-Out" }),
-      })
+        body: JSON.stringify({ status: "Checked-Out" }),
+      }
+    );
 
-      // Update room status to vacant
-      await fetch(`http://localhost:5000/api/rooms/update/${reservation.room_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getAuthToken()}`,
-        },
-        body: JSON.stringify({ status: "Vacant" }),
-      })
-
-      await fetchReservations()
-      showNotification("Reservation checked out successfully!")
-    } catch (error) {
-      console.error("Error checking out reservation:", error)
-      showNotification("Error checking out reservation", "error")
+    if (!resUpdateReservation.ok) {
+      const errData = await resUpdateReservation.json();
+      throw new Error(errData.error || "Failed to update reservation");
     }
-  }
 
-  const cancelReservation = async (reservation) => {
-    try {
-      // Update reservation status to cancelled
-      await fetch(`http://localhost:5000/api/reservations/update/${reservation.reservation_id}`, {
+    // Fetch the current room data
+    const resRoom = await fetch(
+      `http://localhost:5000/api/rooms/${reservation.room_id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${getAuthToken()}`,
+        },
+      }
+    );
+    if (!resRoom.ok) throw new Error("Failed to fetch room");
+    const roomData = await resRoom.json();
+
+    // Update room status with all necessary fields
+    const updatedRoom = { ...roomData, status: "Vacant" };
+
+    const resUpdateRoom = await fetch(
+      `http://localhost:5000/api/rooms/update/${reservation.room_id}`,
+      {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${getAuthToken()}`,
         },
-        body: JSON.stringify({ ...reservation, status: "Cancelled" }),
-      })
+        body: JSON.stringify(updatedRoom),
+      }
+    );
 
-      // Update room status to vacant
-      await fetch(`http://localhost:5000/api/rooms/update/${reservation.room_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getAuthToken()}`,
-        },
-        body: JSON.stringify({ status: "Vacant" }),
-      })
-
-      await fetchReservations()
-      showNotification("Reservation cancelled successfully!")
-    } catch (error) {
-      console.error("Error cancelling reservation:", error)
-      showNotification("Error cancelling reservation", "error")
+    if (!resUpdateRoom.ok) {
+      const errData = await resUpdateRoom.json();
+      throw new Error(errData.error || "Failed to update room");
     }
+
+    // Refresh UI
+    await fetchReservations();
+    showNotification("Reservation checked out successfully!");
+  } catch (error) {
+    console.error("Error checking out reservation:", error);
+    showNotification(error.message || "Error checking out reservation", "error");
   }
+};
+
+
+
+ const cancelReservation = async (reservation) => {
+  try {
+    // 1️⃣ Update reservation status to "Cancelled"
+    const resUpdateReservation = await fetch(
+      `http://localhost:5000/api/reservations/update/${reservation.reservation_id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getAuthToken()}`,
+        },
+        body: JSON.stringify({ status: "Cancelled" }),
+      }
+    );
+
+    if (!resUpdateReservation.ok) {
+      const errData = await resUpdateReservation.json();
+      throw new Error(errData.error || "Failed to update reservation");
+    }
+
+    // 2️⃣ Fetch current room data
+    const resRoom = await fetch(
+      `http://localhost:5000/api/rooms/${reservation.room_id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${getAuthToken()}`,
+        },
+      }
+    );
+
+    if (!resRoom.ok) throw new Error("Failed to fetch room");
+    const roomData = await resRoom.json();
+
+    // 3️⃣ Update room status safely
+    const updatedRoom = { ...roomData, status: "Vacant" };
+    const resUpdateRoom = await fetch(
+      `http://localhost:5000/api/rooms/update/${reservation.room_id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getAuthToken()}`,
+        },
+        body: JSON.stringify(updatedRoom),
+      }
+    );
+
+    if (!resUpdateRoom.ok) {
+      const errData = await resUpdateRoom.json();
+      throw new Error(errData.error || "Failed to update room");
+    }
+
+    // 4️⃣ Refresh reservations in the UI
+    await fetchReservations();
+    showNotification("Reservation cancelled successfully!");
+  } catch (error) {
+    console.error("Error cancelling reservation:", error);
+    showNotification(error.message || "Error cancelling reservation", "error");
+  }
+};
+
 
   const createNewGuest = async () => {
     try {
