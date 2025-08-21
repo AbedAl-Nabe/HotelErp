@@ -6,13 +6,13 @@ const cron = require("node-cron"); // Import node-cron
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
-const userRoutes = require("./routes/userRoutes"); // <-- fixed import
+const userRoutes = require("./routes/userRoutes");
 const activityLogRoutes = require("./routes/activityLogRoutes");
 const roomRoutes = require("./routes/roomRoutes");
 const guestRoutes = require("./routes/guestRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const reservationRoutes = require("./routes/reservationRoutes");
-
+const chargesRoutes = require("./routes/chargesRoutes");
 const app = express();
 
 // Parse JSON body
@@ -26,13 +26,13 @@ app.use(cors({
 
 // Routes
 app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes); // <-- fixed
+app.use("/api/users", userRoutes);
 app.use("/api/logs", activityLogRoutes);
 app.use("/api/rooms", roomRoutes);
 app.use("/api/guests", guestRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/reservations", reservationRoutes);
-
+app.use("/api/charges", chargesRoutes);
 // Test DB connection
 async function testDB() {
   try {

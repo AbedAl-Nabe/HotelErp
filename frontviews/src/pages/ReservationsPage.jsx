@@ -256,9 +256,9 @@ const ReservationsPage = () => {
 
 
 
- const cancelReservation = async (reservation) => {
+const cancelReservation = async (reservation) => {
   try {
-    // 1️⃣ Update reservation status to "Cancelled"
+    // 1️⃣ Update reservation status to "Cancelled" and send full details
     const resUpdateReservation = await fetch(
       `http://localhost:5000/api/reservations/update/${reservation.reservation_id}`,
       {
@@ -267,7 +267,7 @@ const ReservationsPage = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${getAuthToken()}`,
         },
-        body: JSON.stringify({ status: "Cancelled" }),
+        body: JSON.stringify({ ...reservation, status: "Cancelled" }), // send all details
       }
     );
 
@@ -316,6 +316,7 @@ const ReservationsPage = () => {
     showNotification(error.message || "Error cancelling reservation", "error");
   }
 };
+
 
 
   const createNewGuest = async () => {

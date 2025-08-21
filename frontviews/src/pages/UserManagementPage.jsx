@@ -148,6 +148,18 @@ const UserManagementPage = () => {
   setPasswordData({ password: "" }) // clear previous password
   setShowPasswordModal(true)
 }
+// Reset newUser whenever the modal opens
+useEffect(() => {
+  if (showAddModal) {
+    setNewUser({
+      username: "",
+      password: "",
+      role: "receptionist",
+    });
+    setShowNewPassword(false); // optional, reset password visibility
+  }
+}, [showAddModal]);
+
 
   const openDeleteModal = (user) => {
     setSelectedUser(user)
@@ -199,12 +211,17 @@ const UserManagementPage = () => {
             <p className="text-lg text-muted-foreground">Manage system users and their roles</p>
           </div>
           <button
-            onClick={() => setShowAddModal(true)}
-            className="luxury-button flex items-center gap-2 px-6 py-3 bg-primary/20 hover:bg-primary/30 border border-primary/50"
-          >
-            <Plus className="w-5 h-5" />
-            Add User
-          </button>
+  onClick={() => {
+    setNewUser({ username: "", password: "", role: "receptionist" });
+    setShowNewPassword(false); // optional: reset password visibility
+    setShowAddModal(true);
+  }}
+  className="luxury-button flex items-center gap-2 px-6 py-3 bg-primary/20 hover:bg-primary/30 border border-primary/50"
+>
+  <Plus className="w-5 h-5" />
+  Add User
+</button>
+
         </div>
 
         {/* Search and Filters */}
@@ -255,7 +272,7 @@ const UserManagementPage = () => {
                 : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
-            Table View
+            Table
           </button>
           <button
             onClick={() => setViewMode("cards")}
@@ -265,7 +282,7 @@ const UserManagementPage = () => {
                 : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
-            Card View
+            Card
           </button>
         </div>
 
@@ -402,68 +419,69 @@ const UserManagementPage = () => {
 
       {/* Add User Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="luxury-card w-full max-w-md p-8 space-y-6">
-            <h2 className="text-2xl font-bold luxury-text font-['Orbitron']">Add New User</h2>
-            <div className="space-y-6">
-              <div>
-                <label className="block text-base font-medium text-foreground mb-3">Username</label>
-                <input
-                  type="text"
-                  value={newUser.username}
-                  onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
-                  className="luxury-input w-full px-4 py-3 text-lg"
-                  placeholder="Enter username"
-                />
-              </div>
-              <div>
-                <label className="block text-base font-medium text-foreground mb-3">Password</label>
-                <div className="relative">
-                  <input
-                    type={showNewPassword ? "text" : "password"}
-                    value={newUser.password}
-                    onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                    className="luxury-input w-full px-4 py-3 text-lg pr-12"
-                    placeholder="Enter password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-base font-medium text-foreground mb-3">Role</label>
-                <select
-                  value={newUser.role}
-                  onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-                  className="luxury-input w-full px-4 py-3 text-lg"
-                >
-                  <option value="receptionist">Receptionist</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="luxury-button flex-1 py-3 text-lg bg-muted hover:bg-muted/80 text-muted-foreground"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={createUser}
-                className="luxury-button flex-1 py-3 text-lg bg-primary/20 hover:bg-primary/30 border-primary/50"
-              >
-                Add User
-              </button>
-            </div>
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="luxury-card w-full max-w-md p-8 space-y-6">
+      <h2 className="text-2xl font-bold luxury-text font-['Orbitron']">Add New User</h2>
+      <div className="space-y-6">
+        <div>
+          <label className="block text-base font-medium text-foreground mb-3">Username</label>
+          <input
+            type="text"
+            value={newUser.username}
+            onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
+            className="luxury-input w-full px-4 py-3 text-lg"
+            placeholder="Enter username"
+          />
+        </div>
+        <div>
+          <label className="block text-base font-medium text-foreground mb-3">Password</label>
+          <div className="relative">
+            <input
+              type={showNewPassword ? "text" : "password"}
+              value={newUser.password}
+              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+              className="luxury-input w-full px-4 py-3 text-lg pr-12"
+              placeholder="Enter password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowNewPassword(!showNewPassword)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
           </div>
         </div>
-      )}
+        <div>
+          <label className="block text-base font-medium text-foreground mb-3">Role</label>
+          <select
+            value={newUser.role}
+            onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+            className="luxury-input w-full px-4 py-3 text-lg"
+          >
+            <option value="receptionist">Receptionist</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div className="flex gap-4">
+        <button
+          onClick={() => setShowAddModal(false)}
+          className="luxury-button flex-1 py-3 text-lg bg-muted hover:bg-muted/80 text-muted-foreground"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={createUser}
+          className="luxury-button flex-1 py-3 text-lg bg-primary/20 hover:bg-primary/30 border-primary/50"
+        >
+          Add User
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
 
       {/* Edit User Modal */}
       {showEditModal && (
