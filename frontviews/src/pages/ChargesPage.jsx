@@ -71,47 +71,89 @@ const ChargesPage = () => {
       try {
         const token = getAuthToken()
 
-        // Fetch charges
-        const chargesResponse = await fetch("http://localhost:5000/api/charges/get", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        })
+        // Fetch charges with error handling
+        let chargesData = []
+        try {
+          const chargesResponse = await fetch("http://localhost:5000/api/charges/get", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          })
 
-        // Fetch reservations
-        const reservationsResponse = await fetch("http://localhost:5000/api/reservations/get", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        })
+          if (chargesResponse.ok) {
+            chargesData = await chargesResponse.json()
+          } else {
+            console.log("[v0] Charges API returned error, using empty array")
+            chargesData = []
+          }
+        } catch (error) {
+          console.error("[v0] Error fetching charges:", error)
+          chargesData = []
+        }
 
-        // Fetch services
-        const servicesResponse = await fetch("http://localhost:5000/api/services/get", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        })
+        // Fetch reservations with error handling
+        let reservationsData = []
+        try {
+          const reservationsResponse = await fetch("http://localhost:5000/api/reservations/get", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          })
 
-        if (chargesResponse.ok && reservationsResponse.ok && servicesResponse.ok) {
-          const chargesData = await chargesResponse.json()
-          const reservationsData = await reservationsResponse.json()
-          const servicesData = await servicesResponse.json()
+          if (reservationsResponse.ok) {
+            reservationsData = await reservationsResponse.json()
+          } else {
+            console.log("[v0] Reservations API returned error, using empty array")
+            reservationsData = []
+          }
+        } catch (error) {
+          console.error("[v0] Error fetching reservations:", error)
+          reservationsData = []
+        }
 
-          // Enrich charges with guest names and room numbers
-          const enrichedCharges = enrichChargesWithDetails(chargesData, reservationsData)
+        // Fetch services with error handling
+        let servicesData = []
+        try {
+          const servicesResponse = await fetch("http://localhost:5000/api/services/get", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          })
 
-          setCharges(enrichedCharges)
-          setReservations(reservationsData)
-          setServices(servicesData)
+          if (servicesResponse.ok) {
+            servicesData = await servicesResponse.json()
+          } else {
+            console.log("[v0] Services API returned error, using empty array")
+            servicesData = []
+          }
+        } catch (error) {
+          console.error("[v0] Error fetching services:", error)
+          servicesData = []
+        }
+
+        const enrichedCharges =
+          chargesData.length > 0 && reservationsData.length > 0
+            ? enrichChargesWithDetails(chargesData, reservationsData)
+            : chargesData
+
+        setCharges(enrichedCharges)
+        setReservations(reservationsData)
+        setServices(servicesData)
+
+        if (chargesData.length > 0 || reservationsData.length > 0 || servicesData.length > 0) {
+          console.log("[v0] Data loaded successfully")
         } else {
-          showNotification("Failed to fetch data", "error")
+          showNotification("No data available or API endpoints not responding", "error")
         }
       } catch (error) {
-        console.error("Error fetching data:", error)
-        showNotification("Error fetching data", "error")
+        console.error("[v0] Error in fetchAllData:", error)
+        showNotification("Error loading data", "error")
+        setCharges([])
+        setReservations([])
+        setServices([])
       } finally {
         setLoading(false)
       }
@@ -532,6 +574,13 @@ const ChargesPage = () => {
                           <span className="text-muted-foreground">Amount:</span>
                           <span className="text-foreground font-medium">${charge.amount}</span>
                         </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Remaining:</span>
+                          <span className="text-foreground font-medium">
+                            $
+                            {(Number.parseFloat(charge.amount) - Number.parseFloat(charge.paid_amount || 0)).toFixed(2)}
+                          </span>
+                        </div>
                         {charge.description && (
                           <div className="mt-2">
                             <span className="text-muted-foreground text-xs">Description:</span>
@@ -567,6 +616,7 @@ const ChargesPage = () => {
                       <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Guest</th>
                       <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Quantity</th>
                       <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Amount</th>
+                      <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Remaining</th>
                       <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Status</th>
                       <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Date</th>
                       <th className="text-left px-3 py-3 text-sm font-semibold text-foreground">Actions</th>
@@ -580,6 +630,9 @@ const ChargesPage = () => {
                         <td className="px-3 py-2 text-sm text-foreground">{charge.guest_name || "N/A"}</td>
                         <td className="px-3 py-2 text-sm text-foreground">{charge.quantity}</td>
                         <td className="px-3 py-2 text-sm text-foreground font-medium">${charge.amount}</td>
+                        <td className="px-3 py-2 text-sm text-foreground font-medium">
+                          ${(Number.parseFloat(charge.amount) - Number.parseFloat(charge.paid_amount || 0)).toFixed(2)}
+                        </td>
                         <td className="px-3 py-2 text-sm">
                           <span
                             className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(charge.status)}`}

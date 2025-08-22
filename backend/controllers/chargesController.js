@@ -1,6 +1,13 @@
-const { createCharge, getCharges, getChargeById, updateCharge, deleteCharge } = require("../models/chargesModel");
-const { logActivity } = require("../services/activityLogService");
 const pool = require("../config/db");
+const {
+  createCharge,
+  getCharges,
+  getChargeById,
+  updateCharge,
+  deleteCharge,
+} = require("../models/chargesModel");
+const { logActivity } = require("../services/activityLogService");
+
 // Create Charge
 async function addCharge(req, res) {
   try {
@@ -35,13 +42,12 @@ async function addCharge(req, res) {
     });
 
     res.status(201).json({ message: "Charge created successfully", chargeId });
-
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 }
 
-// Get Charges
+// Get all Charges
 async function viewCharges(req, res) {
   try {
     const charges = await getCharges();
@@ -113,4 +119,36 @@ async function removeCharge(req, res) {
   }
 }
 
-module.exports = { addCharge, viewCharges, editCharge, removeCharge };
+// Check Charges Status
+async function checkChargesStatus(req, res) {
+  try {
+    const charges = await getCharges();
+
+    for (let charge of charges) {
+      const [payments] = await pool.query(
+        "SELECT SUM(amount) as totalPaid FROM payments WHERE reservation_id = ?",
+        [charge.reservation_id]
+      );
+      const totalPaid = payments[0].totalPaid || 0;
+
+      const newStatus = totalPaid >= charge.amount ? "PAYED" : "PENDING";
+
+      if (charge.status !== newStatus) {
+        await updateCharge(charge.id, { ...charge, status: newStatus });
+
+        await logActivity({
+          user_id: req.user.id,
+          action: "update",
+          description: `Charge ID ${charge.id} status updated to ${newStatus}`,
+          ip_address: req.ip
+        });
+      }
+    }
+
+    res.json({ message: "All charges checked and statuses updated if needed" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { addCharge, viewCharges, editCharge, removeCharge, checkChargesStatus };

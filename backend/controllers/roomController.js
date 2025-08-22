@@ -6,7 +6,7 @@ const {
   deleteRoom,
   getRoomsByStatus,  // Add this
 } = require("../models/roomModel");
-
+const pool = require("../config/db");
 const { logActivity } = require("../services/activityLogService");
 
 // Create Room
@@ -126,5 +126,61 @@ async function removeRoom(req, res) {
     res.status(500).json({ error: err.message });
   }
 }
+async function freeRoomsPastCheckout(req, res) {
+  try {
+    const now = new Date();
 
-module.exports = { addRoom, viewRooms, viewRoomById, editRoom, removeRoom };
+    // Get the rooms whose checkout has passed and are still Checked-In
+    const [roomsToFree] = await pool.query(`
+      SELECT r.id, r.room_number, r.type, r.status AS old_status, res.id AS reservation_id, res.check_out
+      FROM rooms r
+      JOIN reservations res ON r.id = res.room_id
+      WHERE res.check_out <= ? AND res.status = 'Checked-In'
+    `, [now]);
+
+    if (roomsToFree.length === 0) {
+      return res.json({ message: "No rooms to free at the moment.", rooms: [] });
+    }
+
+    // Update these rooms to Vacant
+    const roomIds = roomsToFree.map(room => room.id);
+    await pool.query(`UPDATE rooms SET status = 'Vacant' WHERE id IN (?)`, [roomIds]);
+
+    // Log activity for each room
+    for (let room of roomsToFree) {
+      await logActivity({
+        user_id: req.user.id,
+        action: "update",
+        description: `Freed room #${room.room_number} (ID: ${room.id}, Type: ${room.type}) past checkout at ${now.toISOString()}`,
+        ip_address: req.ip,
+      });
+    }
+
+    res.json({
+      message: `Updated ${roomsToFree.length} room(s) to Vacant.`,
+      rooms: roomsToFree.map(room => ({
+        id: room.id,
+        room_number: room.room_number,
+        type: room.type,
+        old_status: room.old_status,
+        reservation_id: room.reservation_id,
+        check_out: room.check_out,
+        new_status: "Vacant"
+      })),
+    });
+
+  } catch (err) {
+    console.error("Error freeing rooms:", err);
+    res.status(500).json({ error: err.message });
+  }
+}
+
+
+module.exports = {
+  addRoom,
+  viewRooms,
+  viewRoomById,
+  editRoom,
+  removeRoom,
+  freeRoomsPastCheckout, // export new function
+};

@@ -8,6 +8,8 @@ import ServicesPage from "./pages/ServicesPage"
 import ReservationsPage from "./pages/ReservationsPage"
 import UserManagementPage from "./pages/UserManagementPage"
 import ChargesPage from "./pages/ChargesPage"
+import PaymentsPage from "./pages/PaymentsPage"
+import UserActionsPage from "./pages/UserActionsPage"
 import Sidebar from "./components/Sidebar"
 import "../app/globals.css"
 // import "./App.css"
@@ -48,6 +50,8 @@ function App() {
             <Route path="/reservations" element={<ReservationsPage />} />
             <Route path="/user-management" element={<UserManagementPage />} />
             <Route path="/charges" element={<ChargesPage />} />
+            <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/user-actions" element={<UserActionsPage />} />
           </Routes>
         </AppLayout>
       </div>

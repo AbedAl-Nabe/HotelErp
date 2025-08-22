@@ -4,8 +4,9 @@ const {
   getReservationById,
   updateReservation,
   deleteReservation,
+  checkoutReservation,
 } = require("../models/reservationModel");
-
+const pool = require("../config/db");
 const { logActivity } = require("../services/activityLogService");
 
 // Create Reservation
@@ -17,42 +18,11 @@ exports.addReservation = async (req, res) => {
     await logActivity({
       user_id: req.user.id,
       action: "create",
-      description: `Created new reservation:
-        - Room ID: ${room_id}
-        - Guest ID: ${guest_id}
-        - Check-in: ${check_in}
-        - Check-out: ${check_out}
-        - Status: ${status}`,
+      description: `Created reservation ID: ${reservationId}`,
       ip_address: req.ip,
     });
 
     res.status(201).json({ message: "Reservation created successfully", reservationId });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-};
-
-// Update Reservation
-exports.editReservation = async (req, res) => {
-  const { id } = req.params;
-  const { room_id, guest_id, check_in, check_out, status } = req.body;
-
-  try {
-    const oldReservation = await getReservationById(id);
-    if (!oldReservation) return res.status(404).json({ error: "Reservation not found" });
-
-    await updateReservation(id, { room_id, guest_id, check_in, check_out, status });
-
-    await logActivity({
-      user_id: req.user.id,
-      action: "update",
-      description: `Updated reservation (ID: ${id}):
-        - Old: [Room: ${oldReservation.room_id}, Guest: ${oldReservation.guest_id}, Check-in: ${oldReservation.check_in}, Check-out: ${oldReservation.check_out}, Status: ${oldReservation.status}]
-        - New: [Room: ${room_id || oldReservation.room_id}, Guest: ${guest_id || oldReservation.guest_id}, Check-in: ${check_in || oldReservation.check_in}, Check-out: ${check_out || oldReservation.check_out}, Status: ${status || oldReservation.status}]`,
-      ip_address: req.ip,
-    });
-
-    res.json({ message: "Reservation updated successfully" });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -80,29 +50,87 @@ exports.viewReservationById = async (req, res) => {
   }
 };
 
+// Update Reservation (status only)
+exports.editReservation = async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  try {
+    const reservation = await getReservationById(id);
+    if (!reservation) return res.status(404).json({ error: "Reservation not found" });
+
+    await updateReservation(id, { status });
+
+    await logActivity({
+      user_id: req.user.id,
+      action: "update",
+      description: `Updated reservation ID: ${id} to status: ${status}`,
+      ip_address: req.ip,
+    });
+
+    res.json({ message: "Reservation updated successfully" });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
 // Delete Reservation
 exports.removeReservation = async (req, res) => {
   const { id } = req.params;
   try {
-    const oldReservation = await getReservationById(id);
-    if (!oldReservation) return res.status(404).json({ error: "Reservation not found" });
-
     await deleteReservation(id);
 
     await logActivity({
       user_id: req.user.id,
       action: "delete",
-      description: `Deleted reservation (ID: ${id}) → 
-        - Room ID: ${oldReservation.room_id}
-        - Guest ID: ${oldReservation.guest_id}
-        - Check-in: ${oldReservation.check_in}
-        - Check-out: ${oldReservation.check_out}
-        - Status: ${oldReservation.status}`,
+      description: `Deleted reservation ID: ${id}`,
       ip_address: req.ip,
     });
 
     res.json({ message: "Reservation deleted successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+};
+
+// Checkout Reservation
+exports.checkoutReservation = async (req, res) => {
+  try {
+    const reservationId = req.body?.id;
+    if (!reservationId) return res.status(400).json({ error: "Reservation ID is required" });
+
+    // Get reservation
+    const reservation = await getReservationById(reservationId);
+    if (!reservation) return res.status(404).json({ error: "Reservation not found" });
+
+    // Update reservation status to Checked-Out
+    await updateReservation(reservationId, {
+      room_id: reservation.room_id,
+      guest_id: reservation.guest_id,
+      check_in: reservation.check_in,
+      check_out: reservation.check_out,
+      status: "Checked-Out",
+    });
+
+    // ✅ Update the room status to Vacant
+    if (reservation.room_id) {
+      await pool.query("UPDATE rooms SET status = 'Vacant' WHERE id = ?", [reservation.room_id]);
+    }
+
+    // Log the activity
+    await logActivity({
+      user_id: req.user.id,
+      action: "checkout",
+      description: `Checked out reservation (ID: ${reservationId}) → Room ID: ${reservation.room_id}, Guest ID: ${reservation.guest_id}`,
+      ip_address: req.ip,
+    });
+
+    res.json({
+      message: "Reservation checked out successfully",
+      reservation: { id: reservationId, status: "Checked-Out" },
+      room: { id: reservation.room_id, status: "Vacant" },
+    });
+  } catch (err) {
+    console.error("Error checking out reservation:", err);
+    res.status(500).json({ error: err.message || "Internal Server Error" });
   }
 };
